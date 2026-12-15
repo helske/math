@@ -56,9 +56,6 @@ inline double softmax_log_sum_exp(const T& x, Out& softmax_x) {
  * vector or matrix, using a single evaluation of the exponential per
  * element. For a matrix, both are taken over all elements.
  *
- * The results match `softmax(x)` and `log_sum_exp(x)`, including for
- * non-finite input.
- *
  * @tparam T type of Eigen vector or matrix
  * @param x Eigen vector or matrix
  * @return pair of the softmax of `x` and the log sum of exponentials of
