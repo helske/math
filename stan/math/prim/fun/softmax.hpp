@@ -44,9 +44,9 @@ namespace math {
  * @tparam Container type of input: an Eigen vector, Eigen matrix,
  *   `std::vector` of vectors or matrices, or nested container whose scalar
  *   type is arithmetic
- * @param x vector, matrix, or container to transform.
+ * @param x vector, matrix, or container to transform
  * @return softmax of the input, preserving the container structure; an empty
- *   result if any input vector or matrix is empty.
+ *   result if any input vector or matrix is empty
  */
 template <typename Container, require_st_arithmetic<Container>* = nullptr,
           require_container_t<Container>* = nullptr>

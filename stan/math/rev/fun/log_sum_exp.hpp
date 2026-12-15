@@ -69,9 +69,8 @@ template <typename T, require_eigen_st<is_var, T>* = nullptr,
           require_not_var_matrix_t<T>* = nullptr>
 inline var log_sum_exp(T&& v) {
   arena_t<T> arena_v = std::forward<T>(v);
-  const auto softmax_lse = internal::softmax_log_sum_exp(arena_v.val());
-  auto arena_softmax = to_arena(softmax_lse.first);
-  var res = softmax_lse.second;
+  arena_t<plain_type_t<decltype(arena_v.val())>> arena_softmax;
+  var res = internal::softmax_log_sum_exp(arena_v.val(), arena_softmax);
   reverse_pass_callback([arena_v, arena_softmax, res]() mutable {
     arena_v.adj() += res.adj() * arena_softmax;
   });
@@ -87,9 +86,9 @@ inline var log_sum_exp(T&& v) {
  */
 template <typename T, require_var_matrix_t<T>* = nullptr>
 inline var log_sum_exp(const T& x) {
-  const auto softmax_lse = internal::softmax_log_sum_exp(x.val());
-  auto arena_softmax = to_arena(softmax_lse.first);
-  return make_callback_vari(softmax_lse.second,
+  arena_t<plain_type_t<decltype(x.val())>> arena_softmax;
+  const double lse = internal::softmax_log_sum_exp(x.val(), arena_softmax);
+  return make_callback_vari(lse,
                             [x, arena_softmax](const auto& res) mutable {
                               x.adj() += res.adj() * arena_softmax;
                             });

@@ -57,3 +57,33 @@ TEST(MathFunctions, softmax_log_sum_exp_non_finite) {
   EXPECT_EQ(-inf, res.second);
   EXPECT_TRUE(res.first.array().isNaN().all());
 }
+
+TEST(MathFunctions, softmax_log_sum_exp_output_argument) {
+  using stan::math::log_sum_exp;
+  using stan::math::softmax;
+  using stan::math::internal::softmax_log_sum_exp;
+  constexpr double inf = std::numeric_limits<double>::infinity();
+
+  Eigen::VectorXd v(4);
+  v << 629.7901581243797, 31.52411463, 608.19720553, 120.94829574;
+  Eigen::VectorXd s;
+  double lse = softmax_log_sum_exp(v, s);
+  EXPECT_MATRIX_EQ(softmax(v), s);
+  EXPECT_FLOAT_EQ(log_sum_exp(v), lse);
+
+  Eigen::MatrixXd m(2, 2);
+  m << 0.0, -100.0, -1000.0, 3.0;
+  Eigen::MatrixXd s_m;
+  lse = softmax_log_sum_exp(m, s_m);
+  EXPECT_MATRIX_EQ(softmax(m), s_m);
+  EXPECT_FLOAT_EQ(log_sum_exp(m), lse);
+
+  Eigen::VectorXd empty(0);
+  Eigen::VectorXd s_empty;
+  EXPECT_EQ(stan::math::NEGATIVE_INFTY, softmax_log_sum_exp(empty, s_empty));
+  EXPECT_EQ(0, s_empty.size());
+
+  v << 1.0, inf, 2.0, 0.0;
+  EXPECT_EQ(inf, softmax_log_sum_exp(v, s));
+  EXPECT_TRUE(s.array().isNaN().all());
+}

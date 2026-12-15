@@ -4,6 +4,8 @@
 #include <stan/math/prim/fun/Eigen.hpp>
 #include <stan/math/fwd/core.hpp>
 #include <stan/math/fwd/meta.hpp>
+#include <stan/math/fwd/fun/to_fvar.hpp>
+#include <stan/math/fwd/fun/value_of.hpp>
 #include <stan/math/prim/err.hpp>
 #include <stan/math/prim/fun/log_softmax.hpp>
 #include <stan/math/prim/fun/softmax_log_sum_exp.hpp>
@@ -30,11 +32,12 @@ inline auto log_softmax(T&& x) {
 
 /**
  * Return the log softmax of the specified vector or matrix of `fvar` values.
+ * For a matrix, the log softmax is taken over all elements.
  *
  * @tparam Mat Eigen vector or matrix with `fvar` scalar
  * @param x vector or matrix to transform
  * @return log softmax of the vector or matrix, or an empty result if the
- * input is empty
+ *   input is empty
  */
 template <typename Mat, require_eigen_vt<is_fvar, Mat>* = nullptr>
 inline plain_type_t<Mat> log_softmax(Mat&& x) {

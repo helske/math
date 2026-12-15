@@ -1,7 +1,10 @@
 #include <stan/math/rev.hpp>
 #include <test/unit/math/rev/util.hpp>
 #include <test/unit/math/rev/fun/util.hpp>
+#include <test/unit/util.hpp>
 #include <gtest/gtest.h>
+#include <cmath>
+#include <limits>
 
 TEST_F(AgradRev, log_sum_exp_tests_large_values) {
   using stan::math::var;
@@ -76,15 +79,12 @@ TEST_F(AgradRev, log_sum_exp_negative_infinity_has_zero_adjoint) {
   auto y = log_sum_exp(x);
   y.grad();
 
-  const double e1 = std::exp(1.0);
-  const double e2 = std::exp(2.0);
-  const double e3 = std::exp(3.0);
-  const double denom = e1 + e2 + e3;
+  Eigen::VectorXd p(4);
+  p << 0.0, std::exp(1.0), std::exp(2.0), std::exp(3.0);
+  p /= p.sum();
 
   EXPECT_DOUBLE_EQ(0.0, x.adj()(0));
-  EXPECT_NEAR(e1 / denom, x.adj()(1), 1e-12);
-  EXPECT_NEAR(e2 / denom, x.adj()(2), 1e-12);
-  EXPECT_NEAR(e3 / denom, x.adj()(3), 1e-12);
+  EXPECT_MATRIX_NEAR(x.adj(), p, 1e-12);
 }
 
 TEST_F(AgradRev, log_sum_exp_adjoint_uses_stable_softmax) {
@@ -92,7 +92,6 @@ TEST_F(AgradRev, log_sum_exp_adjoint_uses_stable_softmax) {
   using stan::math::var_value;
 
   Eigen::VectorXd v(4);
-
   v << 629.7901581243797, 31.52411463, 608.19720553, 120.94829574;
 
   var_value<Eigen::VectorXd> x(v);
@@ -100,12 +99,8 @@ TEST_F(AgradRev, log_sum_exp_adjoint_uses_stable_softmax) {
   auto y = log_sum_exp(x);
   y.grad();
 
-  // Independent max-shifted softmax calculation
   Eigen::VectorXd p = (v.array() - v.maxCoeff()).exp();
   p /= p.sum();
 
-  // The gradient of log_sum_exp is softmax.
-  for (Eigen::Index i = 0; i < v.size(); ++i) {
-    EXPECT_NEAR(p(i), x.adj()(i), 1e-12);
-  }
+  EXPECT_MATRIX_NEAR(x.adj(), p, 1e-12);
 }
